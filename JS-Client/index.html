@@ -1,17 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8" />
     <title>WebRTC Video Call</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <video id="localVideo" autoplay playsinline muted></video>
-    <video id="remoteVideo" autoplay playsinline></video>
+    <div class="video-container">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+    </div>
+
+    <div class="controls">
+        <div id="menu" class="menu hidden">
+            <button id="toggleMic" class="control-btn">🎤</button>
+            <button id="toggleCam" class="control-btn">📷</button>
+            <button id="hangup" class="control-btn end">⏹</button>
+        </div>
+        <button id="menuToggle" class="menu-btn">⌅</button>
+    </div>
+
 
     <!-- Сначала конфиг -->
     <script src="config.js"></script>
     <!-- Потом логика приложения -->
     <script src="app.js"></script>
+    <!-- отдельный файл для перетаскивания -->
+    <script src="drag.js"></script>
 </body>
 </html>

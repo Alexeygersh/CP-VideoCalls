@@ -57,3 +57,42 @@ async function start() {
         }
     }, 2000);
 }
+
+
+// --- Управление меню ---
+const menuToggle = document.getElementById("menuToggle");
+const menu = document.getElementById("menu");
+const toggleMic = document.getElementById("toggleMic");
+const toggleCam = document.getElementById("toggleCam");
+const hangupBtn = document.getElementById("hangup");
+
+let micEnabled = true;
+let camEnabled = true;
+
+// показать/скрыть меню
+menuToggle.addEventListener("click", () => {
+    menu.classList.toggle("hidden");
+});
+
+// микрофон
+toggleMic.addEventListener("click", () => {
+    micEnabled = !micEnabled;
+    localStream.getAudioTracks().forEach(track => track.enabled = micEnabled);
+    toggleMic.textContent = micEnabled ? "🎤" : "🔇";
+});
+
+// камера
+toggleCam.addEventListener("click", () => {
+    camEnabled = !camEnabled;
+    localStream.getVideoTracks().forEach(track => track.enabled = camEnabled);
+    toggleCam.textContent = camEnabled ? "📷" : "🚫";
+});
+
+// завершить звонок
+hangupBtn.addEventListener("click", () => {
+    if (pc) pc.close();
+    ws.close();
+    document.getElementById("remoteVideo").srcObject = null;
+    document.getElementById("localVideo").srcObject = null;
+    alert("Звонок завершён");
+});
