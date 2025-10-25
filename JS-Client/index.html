@@ -8,20 +8,53 @@
 </head>
 
 <body>
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="start-screen">
+        <h2>Добро пожаловать!</h2>
+        <input id="nickname" type="text" placeholder="Введите ник" />
+        <button id="joinBtn" type="button">Войти</button>
+    </div>
+
+    <div id="incomingModal" class="hidden modal">
+        <div class="modal-content">
+            <p id="callerName"></p>
+            <button id="acceptBtn">Принять</button>
+            <button id="rejectBtn">Отклонить</button>
+        </div>
+    </div>
+
+    <div id="callNotification" class="hidden modal">
+        <p id="Name"></p>
+    </div>
+
+    <div id="usersList" class="sidebar hidden">
+        <div class="users-box">
+            <h3>Выберите собеседника:</h3>
+            <ul id="users"></ul>
+        </div>
+    </div>
+
     <div class="video-container">
         <video id="remoteVideo" autoplay playsinline></video>
         <video id="localVideo" autoplay playsinline muted></video>
     </div>
 
     <div class="controls">
+        <button id="menuToggle" class="menu-btn">
+            <img src="icons/darrow_up.svg" alt="menuToggle_ico">
+        </button>
         <div id="menu" class="menu hidden">
-            <button id="toggleMic" class="control-btn">🎤</button>
-            <button id="toggleCam" class="control-btn">📷</button>
-            <button id="hangup" class="control-btn end">⏹</button>
+            <button id="toggleMic" class="control-btn">
+                <img src="icons/mic.svg" alt="toggleMic_ico">
+            </button>
+            <button id="toggleCam" class="control-btn">
+                <img src="icons/cam.svg" alt="toggleCam_ico">
+            </button>
+            <button id="hangup" type="button" class="control-btn end">
+                <img src="icons/call_end.svg" alt="hangup_ico">
+            </button>   
         </div>
-        <button id="menuToggle" class="menu-btn">⌅</button>
     </div>
-
 
     <!-- Сначала конфиг -->
     <script src="config.js"></script>

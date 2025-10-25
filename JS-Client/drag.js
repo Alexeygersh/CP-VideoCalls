@@ -1,5 +1,6 @@
 // --- Перетаскивание маленького видео ---
 const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
 let isDragging = false;
 let offsetX, offsetY;
 
@@ -66,43 +67,40 @@ window.addEventListener("touchmove", onDrag);
 window.addEventListener("touchend", stopDrag);
 
 
-// Сохраняем позицию в localStorage
-localStorage.setItem("localVideoPosition", JSON.stringify({
-    left: newLeft,
-    top: newTop
-}));
-// Восстанавливаем позицию при загрузке (только если экран не маленький)
-if (window.innerWidth >= 768) {
-    const savedPos = localStorage.getItem("localVideoPosition");
-    if (savedPos) {
-        const { left, top } = JSON.parse(savedPos);
-        localVideo.style.left = left + "px";
-        localVideo.style.top = top + "px";
-        localVideo.style.bottom = "auto";
-        localVideo.style.right = "auto";
-    }
-} else {
-    // На телефонах всегда снизу справа
-    localVideo.style.left = "auto";
-    localVideo.style.top = "auto";
-    localVideo.style.right = "10px";
-    localVideo.style.bottom = "10px";
+// --- Двойной клик: меняем местами localVideo и remoteVideo ---
+function toggleVideosSize() {
+  if (localVideo.classList.contains("fullscreen")) {
+    // вернуть remote в большое, local в маленькое
+    localVideo.classList.remove("fullscreen");
+    remoteVideo.classList.remove("mini");
+
+    setMiniPosition(localVideo);
+
+  /*} else if (remoteVideo.classList.contains("mini")) {
+    // вернуть local в большое, remote в обычное
+    localVideo.classList.remove("fullscreen");
+    remoteVideo.classList.remove("mini");
+
+    setMiniPosition(localVideo);*/
+
+  } else {
+    // local становится большим, remote — маленьким
+    localVideo.classList.add("fullscreen");
+    remoteVideo.classList.add("mini");
+
+    //setMiniPosition(remoteVideo);
+  }
 }
 
-// --- Двойной клик: меняем местами localVideo и remoteVideo ---
-const remoteVideo = document.getElementById("remoteVideo");
+// Унифицированная функция для установки позиции маленького видео
+function setMiniPosition(videoEl) {
+  videoEl.style.left = "auto";
+  videoEl.style.top = "auto";
+  videoEl.style.right = "10px";
+  videoEl.style.bottom = "10px";
+}
 
-localVideo.addEventListener("dblclick", () => {
-    const container = document.querySelector(".video-container");
+// Двойной клик по любому видео
+localVideo.addEventListener("dblclick", toggleVideosSize);
+remoteVideo.addEventListener("dblclick", toggleVideosSize);
 
-    if (localVideo.classList.contains("fullscreen")) {
-        // Возврат обратно
-        localVideo.classList.remove("fullscreen");
-        remoteVideo.classList.remove("mini");
-
-    } else {
-        // Меняем местами
-        localVideo.classList.add("fullscreen");
-        remoteVideo.classList.add("mini");
-    }
-});

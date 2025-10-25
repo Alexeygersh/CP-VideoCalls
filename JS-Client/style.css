@@ -22,46 +22,37 @@ body {
     box-shadow: 0 0 20px rgba(0,0,0,0.6);
 }
 
-/* Главное видео (собеседник) */
+/* Главное видео */
 #remoteVideo {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: #000;
 }
 
-/* Маленькое видео (сам себя видишь) */
+/* Маленькое видео */
 #localVideo {
     position: absolute;
     width: 25%;
     max-width: 200px;
+    aspect-ratio: 4/3;
     border: 2px solid #fff;
     border-radius: 8px;
-    object-fit: cover;
+    object-fit: contain;
     background: black;
     bottom: 10px;
     right: 10px;
-    cursor: grab; /* рука */
+    cursor: grab;
+    z-index: 2;
 }
 
 #localVideo:active {
     cursor: grabbing;
 }
 
-/* 📱 Для телефона (меньше 768px) — маленькое видео поверх */
-@media (max-width: 768px) {
-    #localVideo {
-        width: 30%;
-        max-width: 120px;
-        /*bottom: 10px;
-        right: 10px;*/
-        box-shadow: 0 0 10px rgba(0,0,0,0.8);
-    }
-}
-
-
-/* Когда localVideo становится главным */
+/* Когда localVideo разворачивается */
 #localVideo.fullscreen {
-    position: relative;
+    position: absolute;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -72,6 +63,7 @@ body {
     border: none;
     border-radius: 0;
     z-index: 1;
+    object-fit: contain;
 }
 
 /* Когда remoteVideo уменьшается */
@@ -79,13 +71,39 @@ body {
     position: absolute;
     width: 25%;
     max-width: 200px;
+    height: auto;
+    aspect-ratio: 4/3;
     bottom: 10px;
     right: 10px;
     border: 2px solid #fff;
     border-radius: 8px;
     z-index: 2;
-    object-fit: cover;
+    object-fit: contain;
+    background: black;
 }
+
+
+/* Адаптация для мобильных устройств */
+@media (max-width: 768px) {
+    .video-container {
+        width: 100vw;
+        height: 100vh; /* Полный экран на мобильных */
+    }
+
+    #localVideo {
+        width: 30%;
+        max-width: 120px;
+        aspect-ratio: 4/3;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+
+    #remoteVideo.mini {
+        width: 30%;
+        max-width: 120px;
+        aspect-ratio: 4/3;
+    }
+}
+
 
 /* Контейнер для меню */
 .controls {
@@ -94,7 +112,8 @@ body {
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    flex-direction: column-reverse; /* кнопка снизу, меню сверху */
+    flex-direction: row;
+    gap: 10px;
     align-items: center;
     z-index: 10;
 }
@@ -110,27 +129,43 @@ body {
     font-size: 18px;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+
+    /*position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;*/
 }
 
-/* Меню (по умолчанию скрыто) */
+/* Меню */
 .menu {
+    position: absolute;
+    bottom: 45px;
+    left: 50%;
+    transform: translate(-50%, 100%);
     display: flex;
     gap: 12px;
     background: rgba(30,30,30,0.9);
     padding: 10px 15px;
     border-radius: 30px;
-    margin-bottom: 8px;
-    transition: opacity 0.3s, transform 0.3s;
+    /*margin-bottom: 15px;*/
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 15;
 }
 
-/* Скрытое меню */
-.hidden {
+
+.menu.hidden {
+    transform: translate(-50%, 100%);
     opacity: 0;
-    pointer-events: none;
-    transform: translateY(10px);
 }
 
-/* Кнопки в меню */
+.menu:not(.hidden) {
+    transform: translate(-50%, 0);
+    opacity: 1;
+}
+
+
+/* Кнопки */
 .control-btn {
     width: 45px;
     height: 45px;
@@ -140,9 +175,198 @@ body {
     color: white;
     font-size: 20px;
     cursor: pointer;
+    /*margin: 5px 0;*/
 }
 
-/* Красная кнопка завершения */
 .control-btn.end {
     background: #d33;
+}
+
+
+/* панель пользователей */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100%;
+    background: rgba(30,30,30,0.95);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 900;
+}
+
+.sidebar.active {
+    transform: translateX(0);
+}
+
+.sidebar .users-box {
+    padding: 20px;
+    color: white;
+}
+
+.sidebar h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.sidebar li {
+    padding: 10px 15px;
+    margin: 8px 0;
+    background: #444;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sidebar li:hover {
+    background: #666;
+}
+
+.sidebar li.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+
+
+/* Стартовый экран */
+.start-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1d2b64, #f8cdda);
+    color: white;
+    z-index: 900;
+}
+
+.start-screen h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.start-screen input,
+.start-screen button {
+    margin: 10px;
+    padding: 10px 15px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: none;
+}
+
+.start-screen button {
+    background: #444;
+    color: white;
+    cursor: pointer;
+}
+
+/* Список пользователей поверх видео */
+#usersList {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6); /* затемнение фона */
+    z-index: 950;
+}
+
+/* Само окно */
+#usersList .users-box {
+    background: rgba(30,30,30,0.95);
+    padding: 20px 30px;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    max-width: 300px;
+    width: 80%;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+}
+
+#usersList h3 {
+    margin-bottom: 15px;
+}
+
+#usersList ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#usersList li {
+    padding: 10px 15px;
+    margin: 8px 0;
+    background: #444;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#usersList li:hover {
+    background: #666;
+}
+
+/* Модалка для входящего звонка */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content button {
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#acceptBtn {
+    background: #4caf50;
+    color: white;
+}
+
+#rejectBtn {
+    background: #f44336;
+    color: white;
+}
+
+.hidden {
+    display: none;
 }
