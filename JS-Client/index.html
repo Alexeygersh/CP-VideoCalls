@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <title>WebRTC Video Call</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
@@ -41,26 +42,36 @@
 
     <div class="controls">
         <button id="menuToggle" class="menu-btn">
-            <img src="icons/darrow_up.svg" alt="menuToggle_ico">
+            <img src="/icons/darrow_up.svg" alt="menuToggle_ico">
         </button>
         <div id="menu" class="menu hidden">
             <button id="toggleMic" class="control-btn">
-                <img src="icons/mic.svg" alt="toggleMic_ico">
+                <img src="/icons/mic.svg" alt="toggleMic_ico">
             </button>
             <button id="toggleCam" class="control-btn">
-                <img src="icons/cam.svg" alt="toggleCam_ico">
+                <img src="/icons/cam.svg" alt="toggleCam_ico">
             </button>
             <button id="hangup" type="button" class="control-btn end">
-                <img src="icons/call_end.svg" alt="hangup_ico">
+                <img src="/icons/call_end.svg" alt="hangup_ico">
             </button>   
         </div>
     </div>
 
-    <!-- Сначала конфиг -->
-    <script src="config.js"></script>
-    <!-- Потом логика приложения -->
-    <script src="app.js"></script>
-    <!-- отдельный файл для перетаскивания -->
-    <script src="drag.js"></script>
+    <div id="callNotification" class="modal hidden">
+        <p id="notificationText"></p>
+    </div>
+
+    <!-- Звуковые уведомления -->
+    <audio id="incomingCallSound" preload="auto">
+        <source src="/sounds/sound1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="outgoingCallSound" preload="auto">
+        <source src="" type="audio/mpeg">
+    </audio>
+    <audio id="callEndSound" preload="auto">
+        <source src="" type="audio/mpeg">
+    </audio>
+
+    <script type="module" src="/js/main.js"></script>
 </body>
 </html>

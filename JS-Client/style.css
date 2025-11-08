@@ -370,3 +370,157 @@ body {
 .hidden {
     display: none;
 }
+
+#callNotification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30, 30, 30, 0.9);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    z-index: 1000;
+    text-align: center;
+}
+
+#callNotification.hidden {
+    display: none;
+}
+
+/* Анимации для окон и уведомлений */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutDown {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+}
+
+@keyframes slideOutUp {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+/* Анимации для модальных окон */
+.modal:not(.hidden) {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    animation: slideInUp 0.3s ease-out;
+}
+
+/* Анимация для уведомлений */
+#callNotification:not(.hidden) {
+    animation: slideInDown 0.3s ease-out;
+}
+
+#callNotification {
+    animation-fill-mode: both;
+}
+
+/* Анимации для sidebar */
+.sidebar.active {
+    transform: translateX(0);
+    transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Анимации для основного меню */
+.menu-btn {
+    transition: all 0.2s ease;
+}
+
+.menu-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Анимация для контрольных кнопок */
+.control-btn {
+    transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Анимация для видео при звонке */
+#localVideo,
+#remoteVideo {
+    transition: all 0.3s ease;
+}
+
+/* Анимация для входящего звонка */
+.call-pulse {
+    animation: pulse 1s infinite;
+}
+
+.call-shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+/* Анимация для уведомления звонка */
+.call-ring {
+    animation: pulse 0.8s infinite;
+    box-shadow: 0 0 20px #00f, 0 0 30px #00f;
+}
