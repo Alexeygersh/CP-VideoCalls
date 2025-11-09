@@ -13,7 +13,12 @@ export async function startLocalStream(localVideo) {
 }
 
 export function createPeerConnection(localStream, remoteVideo, ws, remoteId, el) {
-    const pc = new RTCPeerConnection();
+    const pc = new RTCPeerConnection({
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+    });
 
     localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
@@ -30,9 +35,19 @@ export function createPeerConnection(localStream, remoteVideo, ws, remoteId, el)
         }
     };
 
+    // pc.onconnectionstatechange = () => {
+    //     if (pc.connectionState === "disconnected" || pc.connectionState === "closed") {
+    //         endCall(pc, localStream, el.localVideo, el.remoteVideo, el, ws, remoteId);
+    //     }
+    // };
     pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "disconnected" || pc.connectionState === "closed") {
-            endCall(pc, localStream, el.localVideo, el.remoteVideo, el, ws, remoteId);
+        console.log("Connection state:", pc.connectionState);
+        if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
+            setTimeout(() => {
+                if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
+                    console.log("Connection failed, ending call");
+                }
+            }, 2000);
         }
     };
 
@@ -53,13 +68,21 @@ export async function startCall(targetId, ws, el, state) {
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
-        const encrypted = encryptData({ type: "offer", offer, target: targetId });
-        if (encrypted) {
-            ws.send(JSON.stringify({ type: "encrypted", data: encrypted, target: targetId }));
+        const encOffer = encryptData({ type: "offer", offer, target: targetId });
+        if (encOffer) {
+            ws.send(JSON.stringify({ type: "encrypted", data: encOffer, target: targetId }));
         }
 
-        playSound(el.outgoingCallSound);
-        showNotification(el, "Идет звонок", 30000);
+        // Показываем модалку отмены
+        el.callingName.textContent = `Звоним ${state.users[targetId].name}...`;
+        el.outgoingModal.classList.remove("hidden");
+
+        showNotification(el, `Звоним ${state.users[targetId].name}...`, 30000);
+        playSound(el.outgoingCallSound, true);
+        ws.send(JSON.stringify({ type: "setInCall", inCall: true, target: targetId }));
+
+        //playSound(el.outgoingCallSound);
+        //showNotification(el, "Идет звонок", 30000);
 
         state.localStream = localStream;
         state.pc = pc;
@@ -87,8 +110,26 @@ export function hangupCall(pc, localStream, localVideo, remoteVideo, el, ws, rem
         ws.send(JSON.stringify({ type: "hangup", target: remoteId }));
     }
 
-    playSound(el.callEndSound);
-    showNotification(el, "Звонок завершён", 3000);
+    ws.send(JSON.stringify({ type: "setInCall", inCall: false }));
+    hideNotification(el);
+    // Скрываем модалку отмены
+    el.outgoingModal.classList.add("hidden");
+    
+    // Останавливаем все звуки
+    if (el.incomingCallSound) {
+        el.incomingCallSound.pause();
+        el.incomingCallSound.currentTime = 0;
+        el.incomingCallSound.loop = false;
+    }
+    if (el.outgoingCallSound) {
+        el.outgoingCallSound.pause();
+        el.outgoingCallSound.currentTime = 0;
+        el.outgoingCallSound.loop = false;
+    }
+    
+    playSound(el.callEndSound, false); // ИСПРАВЛЕНО: loop = false
+
+    el.usersList.classList.remove("hidden");
 }
 
 function endCall(pc, localStream, localVideo, remoteVideo, el, ws, remoteId) {
@@ -97,5 +138,6 @@ function endCall(pc, localStream, localVideo, remoteVideo, el, ws, remoteId) {
     state.remoteId = null;
     hangupCall(pc, localStream, localVideo, remoteVideo, el, ws, remoteId);
     el.usersList.classList.add("active");
+    hideNotification(el);
     // updateUsersList будет вызван через signaling
 }

@@ -9,7 +9,7 @@ body {
 }
 
 /* Контейнер для видео */
-.video-container {
+/* .video-container {
     position: relative;
     display: flex;
     justify-content: center;
@@ -20,6 +20,15 @@ body {
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 0 20px rgba(0,0,0,0.6);
+} */
+.video-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
 }
 
 /* Главное видео */
@@ -31,7 +40,7 @@ body {
 }
 
 /* Маленькое видео */
-#localVideo {
+/* #localVideo {
     position: absolute;
     width: 25%;
     max-width: 200px;
@@ -44,14 +53,41 @@ body {
     right: 10px;
     cursor: grab;
     z-index: 2;
+} */
+
+/* Маленькое видео - базовые стили для десктопа */
+#localVideo {
+    position: absolute;
+    right: 15px;
+    bottom: 90px;
+    width: 25%;
+    max-width: 200px;
+    min-width: 150px;
+    aspect-ratio: 4/3;
+    border: 3px solid #fff;
+    border-radius: 14px;
+    z-index: 10;
+    transition: all 0.25s ease-out;
+    touch-action: none;
+    cursor: grab;
+    object-fit: cover;
 }
+
 
 #localVideo:active {
     cursor: grabbing;
 }
 
+#localVideo.dragging {
+    transition: none !important;
+    z-index: 20;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8) !important;
+    cursor: grabbing;
+}
+
+
 /* Когда localVideo разворачивается */
-#localVideo.fullscreen {
+/* #localVideo.fullscreen {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -64,10 +100,24 @@ body {
     border-radius: 0;
     z-index: 1;
     object-fit: contain;
+} */
+#localVideo.fullscreen {
+    position: fixed !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    z-index: 5 !important;
+    object-fit: contain !important;
 }
 
 /* Когда remoteVideo уменьшается */
-#remoteVideo.mini {
+/* #remoteVideo.mini {
     position: absolute;
     width: 25%;
     max-width: 200px;
@@ -80,27 +130,188 @@ body {
     z-index: 2;
     object-fit: contain;
     background: black;
+} */
+#remoteVideo.mini {
+    position: absolute !important;
+    right: 15px !important;
+    bottom: 90px !important;
+    width: 25% !important;
+    max-width: 200px !important;
+    min-width: 150px !important;
+    height: auto !important;
+    aspect-ratio: 4/3 !important;
+    border: 3px solid #fff !important;
+    border-radius: 14px !important;
+    z-index: 10 !important;
+    transition: all 0.25s ease-out !important;
+    object-fit: contain !important;
 }
 
+.usersList.active {
+    display: none !important;
+}
 
-/* Адаптация для мобильных устройств */
+/* === ОПТИМИЗАЦИЯ ДЛЯ ТЕЛЕФОНА === */
 @media (max-width: 768px) {
+    /* Убираем отступы у body */
+    body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    /* Видео-контейнер — на весь экран */
     .video-container {
-        width: 100vw;
-        height: 100vh; /* Полный экран на мобильных */
+        width: 100vw !important;
+        height: 100vh !important;
+        border-radius: 0 !important;
+        margin: 0;
+        padding: 0;
     }
 
+    /* Главное видео — растягивается */
+    #remoteVideo {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important; /* или contain */
+    }
+
+    /* Маленькое видео — крупнее и удобнее */
     #localVideo {
-        width: 30%;
-        max-width: 120px;
-        aspect-ratio: 4/3;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        width: 30% !important;
+        max-width: 120px !important;
+        min-width: 90px !important;
+        aspect-ratio: 3/4 !important;
+        bottom: 90px !important;
+        right: 15px !important;
+        border: 2px solid #fff !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6) !important;
+        z-index: 10;
     }
 
+    /* Когда localVideo на весь экран */
+    #localVideo.fullscreen {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: 0 !important;
+        border: none !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        z-index: 5;
+    }
+
+    /* remoteVideo в мини-режиме */
     #remoteVideo.mini {
-        width: 30%;
-        max-width: 120px;
-        aspect-ratio: 4/3;
+        width: 30% !important;
+        max-width: 120px !important;
+        min-width: 90px !important;
+        aspect-ratio: 3/4 !important;
+        bottom: 90px !important;
+        right: 15px !important;
+        border: 2px solid #fff !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6) !important;
+        z-index: 10;
+    }
+
+    /* === ПАНЕЛЬ УПРАВЛЕНИЯ === */
+    .controls {
+        bottom: 15px !important;
+        gap: 15px !important;
+        padding: 8px 15px;
+        background: rgba(30, 30, 30, 0.9);
+        border-radius: 50px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .menu-btn {
+        width: 70px !important;
+        height: 32px !important;
+        font-size: 20px !important;
+        border-radius: 20px !important;
+    }
+
+    .menu {
+        bottom: 60px !important;
+        gap: 16px !important;
+        padding: 12px 18px !important;
+        border-radius: 50px !important;
+    }
+
+    .control-btn {
+        width: 58px !important;
+        height: 58px !important;
+        font-size: 26px !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .control-btn.end {
+        background: #e74c3c !important;
+    }
+
+    /* === Сайдбар === */
+    .sidebar {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: 0 !important;
+    }
+
+    .sidebar .users-box {
+        padding: 25px !important;
+    }
+
+    .sidebar li {
+        padding: 16px 20px !important;
+        font-size: 18px !important;
+        margin: 10px 0 !important;
+    }
+
+    /* === Модалка входящего звонка === */
+    .modal-content {
+        width: 90% !important;
+        max-width: 320px !important;
+        padding: 25px !important;
+        border-radius: 16px !important;
+    }
+
+    .modal-content button {
+        padding: 14px 28px !important;
+        font-size: 18px !important;
+        margin: 8px !important;
+        border-radius: 12px !important;
+    }
+
+    /* === Уведомление === */
+    #callNotification {
+        top: 15px !important;
+        font-size: 18px !important;
+        padding: 12px 24px !important;
+        border-radius: 12px !important;
+    }
+}
+
+/* === ДЛЯ ОЧЕНЬ МАЛЕНЬКИХ ЭКРАНОВ (iPhone SE, etc) === */
+@media (max-width: 480px) {
+    #localVideo,
+    #remoteVideo.mini {
+        width: 28% !important;
+        max-width: 110px !important;
+        min-width: 85px !important;
+        bottom: 85px !important;
+        right: 10px !important;
+    }
+
+    .control-btn {
+        width: 54px !important;
+        height: 54px !important;
+        font-size: 24px !important;
+    }
+
+    .menu-btn {
+        width: 65px !important;
+        height: 30px !important;
+        font-size: 19px !important;
     }
 }
 
@@ -507,7 +718,7 @@ body {
 /* Анимация для видео при звонке */
 #localVideo,
 #remoteVideo {
-    transition: all 0.3s ease;
+    transition: all 0.1s ease;
 }
 
 /* Анимация для входящего звонка */
@@ -523,4 +734,23 @@ body {
 .call-ring {
     animation: pulse 0.8s infinite;
     box-shadow: 0 0 20px #00f, 0 0 30px #00f;
+}
+
+#cancelCallBtn {
+    background: #f44336;
+    color: white;
+    padding: 12px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#cancelCallBtn:hover {
+    background: #d32f2f;
+}
+
+#cancelCallBtn:active {
+    transform: scale(0.98);
 }

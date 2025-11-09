@@ -1,3 +1,5 @@
+let notificationTimeout;
+
 export function getElements() {
     return {
         startScreen: document.getElementById("startScreen"),
@@ -20,39 +22,83 @@ export function getElements() {
         notificationText: document.getElementById("notificationText"),
         incomingCallSound: document.getElementById("incomingCallSound"),
         outgoingCallSound: document.getElementById("outgoingCallSound"),
-        callEndSound: document.getElementById("callEndSound")
+        callEndSound: document.getElementById("callEndSound"),
+        outgoingModal: document.getElementById("outgoingModal"),
+        callingName: document.getElementById("callingName"),
+        cancelCallBtn: document.getElementById("cancelCallBtn"),
     };
 }
 
-export function playSound(soundElement) {
-    if (soundElement) {
+
+export function playRingLoop(soundElement, playDuration = 3000, pauseDuration = 5000) {
+    if (!soundElement) return;
+
+    // Останавливаем предыдущий звонок (если был)
+    stopRingLoop(soundElement);
+
+    soundElement.currentTime = 0;
+    soundElement.play().catch(err => console.log("Play error:", err));
+
+    const interval = setInterval(() => {
         soundElement.currentTime = 0;
-        soundElement.play().catch(e => console.log("Audio play error:", e));
-    }
+        soundElement.play().catch(err => console.log("Play error:", err));
+    }, playDuration + pauseDuration);
+
+    // Сохраняем, чтобы потом остановить
+    soundElement._ringInterval = interval;
 }
 
-export function showNotification(el, message, duration = null) {
+export function stopRingLoop(soundElement) {
+    if (!soundElement) return;
+    
+    if (soundElement._ringInterval) {
+        clearInterval(soundElement._ringInterval);
+        delete soundElement._ringInterval;
+    }
+    
+    soundElement.pause();
+    soundElement.currentTime = 0;
+    soundElement.loop = false;
+}
+
+
+export function playSound(soundElement, loop = false) {
+    if (!soundElement) return;
+    
+    soundElement.currentTime = 0;
+    soundElement.loop = loop;
+    soundElement.play().catch(e => console.log("Audio play error:", e));
+}
+
+export function showNotification(el, message, duration = 3000) {
     el.notificationText.textContent = message;
     el.notification.classList.remove("hidden");
-    if (duration) {
-        setTimeout(() => el.notification.classList.add("hidden"), duration);
+
+    if (notificationTimeout) clearTimeout(notificationTimeout);
+    if (duration > 0) {
+        notificationTimeout = setTimeout(() => {
+            el.notification.classList.add("hidden");
+        }, duration);
     }
 }
 
 export function hideNotification(el) {
     el.notification.classList.add("hidden");
+    if (notificationTimeout) clearTimeout(notificationTimeout);
 }
 
 export function updateUsersList(users, myId, remoteId, inCall, usersUl, usersList) {
     usersUl.innerHTML = "";
-    for (const [id, name] of Object.entries(users)) {
+    for (const [id, user] of Object.entries(users)) {
         if (id === myId) continue;
+
         const li = document.createElement("li");
-        li.textContent = name;
+        li.textContent = user.name;
         li.dataset.userId = id;
 
-        if (inCall && remoteId !== id) {
+        if (user.inCall && !inCall) {
             li.textContent += " (занят)";
+            li.classList.add("disabled");
             li.style.opacity = "0.5";
             li.style.pointerEvents = "none";
         } else {
@@ -61,5 +107,5 @@ export function updateUsersList(users, myId, remoteId, inCall, usersUl, usersLis
 
         usersUl.appendChild(li);
     }
-    usersList.classList.toggle("hidden", !inCall);
+    usersList.classList.toggle("hidden", inCall);
 }

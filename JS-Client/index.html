@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>WebRTC Video Call</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/style.css">
@@ -12,10 +13,18 @@
     <!-- Стартовый экран -->
     <div id="startScreen" class="start-screen">
         <h2>Добро пожаловать!</h2>
-        <input id="nickname" type="text" placeholder="Введите ник" />
+        <input 
+            id="nickname" 
+            type="text" 
+            placeholder="Введите ник" 
+            maxlength="20" 
+            autocomplete="off"
+            autofocus
+        />
         <button id="joinBtn" type="button">Войти</button>
     </div>
 
+    <!-- Модальное окно входящего звонка -->
     <div id="incomingModal" class="hidden modal">
         <div class="modal-content">
             <p id="callerName"></p>
@@ -24,8 +33,17 @@
         </div>
     </div>
 
+    <!-- Уведомление о звонке -->
     <div id="callNotification" class="hidden modal">
-        <p id="Name"></p>
+        <p id="notificationText"></p>
+    </div>
+
+    <!-- Модалка исходящего звонка -->
+    <div id="outgoingModal" class="hidden modal">
+        <div class="modal-content">
+            <p id="callingName">Звоним...</p>
+            <button id="cancelCallBtn">Отменить</button>
+        </div>
     </div>
 
     <div id="usersList" class="sidebar hidden">
@@ -57,19 +75,15 @@
         </div>
     </div>
 
-    <div id="callNotification" class="modal hidden">
-        <p id="notificationText"></p>
-    </div>
-
     <!-- Звуковые уведомления -->
     <audio id="incomingCallSound" preload="auto">
         <source src="/sounds/sound1.mp3" type="audio/mpeg">
     </audio>
     <audio id="outgoingCallSound" preload="auto">
-        <source src="" type="audio/mpeg">
+        <source src="/sounds/call.mp3" type="audio/mpeg">
     </audio>
     <audio id="callEndSound" preload="auto">
-        <source src="" type="audio/mpeg">
+        <source src="/sounds/end.mp3" type="audio/mpeg">
     </audio>
 
     <script type="module" src="/js/main.js"></script>
