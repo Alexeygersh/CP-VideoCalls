@@ -246,7 +246,7 @@ function broadcastUsers() {
 }
 
 // === Запуск HTTPS сервера ===
-const PORT = 8443;
+const PORT = 4443;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`HTTPS + WSS сервер запущен: https://localhost:${PORT}`);
   console.log(`Подключись с телефона по IP: https://${getLocalIP()}:${PORT}`);
